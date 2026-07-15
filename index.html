@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wardah Batool — Her Story</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;900&family=Poppins:wght@400;500;600&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#fdf6ef; --rose:#e0567c; --wine:#5c1a3d; --gold:#d9a441; --sage:#8a9a5b; --ink:#3a2230;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Poppins',sans-serif; background:var(--cream); color:var(--ink); overflow-x:hidden;
+  }
+  h1,h2,.display{ font-family:'Playfair Display'; }
+  .script{ font-family:'Caveat'; }
+
+  /* floating petals */
+  #petalField{ position:fixed; inset:0; pointer-events:none; z-index:1; overflow:hidden;}
+  .petal{ position:absolute; top:-40px; font-size:18px; opacity:.55; animation: fall linear infinite;}
+  @keyframes fall{ to{ transform: translateY(115vh) translateX(30px) rotate(200deg); } }
+
+  /* vine timeline */
+  #vineTrack{
+    position:fixed; left:50%; top:0; bottom:0; width:4px; transform:translateX(-50%);
+    background: rgba(92,26,61,.12); z-index:2;
+  }
+  #vineFill{
+    position:absolute; top:0; left:0; width:100%; height:0%;
+    background: linear-gradient(180deg, var(--rose), var(--gold));
+    transition: height .1s linear;
+  }
+  @media(max-width:760px){ #vineTrack{ left:20px; } }
+
+  header#hero{
+    min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; position:relative; z-index:3; padding:40px 20px;
+    background: radial-gradient(ellipse at 50% 20%, rgba(224,86,124,.12), transparent 60%);
+  }
+  .eyebrow{ letter-spacing:4px; text-transform:uppercase; font-size:12.5px; color:var(--rose); font-weight:600; margin-bottom:14px;}
+  #hero h1{ font-size:clamp(38px,8vw,72px); color:var(--wine); line-height:1.1;}
+  #hero .subtitle{ margin-top:16px; font-size:clamp(16px,2.6vw,20px); color:#7a5065; max-width:520px;}
+  #playAllBtn{
+    margin-top:34px; background:var(--wine); color:var(--cream); border:none; padding:15px 34px; border-radius:40px;
+    font-family:'Playfair Display'; font-weight:700; font-size:16px; cursor:pointer; box-shadow:0 12px 30px rgba(92,26,61,.35);
+    transition:transform .2s ease;
+  }
+  #playAllBtn:hover{ transform:scale(1.05); }
+  .scrolldown{ margin-top:50px; font-size:13px; color:#a97b91; animation:bob 1.6s ease-in-out infinite;}
+  @keyframes bob{ 0%,100%{transform:translateY(0);} 50%{transform:translateY(8px);} }
+
+  .chapter{
+    position:relative; z-index:3; max-width:920px; margin:0 auto; padding: 90px 24px;
+    display:flex; gap:50px; align-items:center; opacity:0; transform:translateY(50px);
+    transition: opacity .8s ease, transform .8s ease;
+  }
+  .chapter.visible{ opacity:1; transform:translateY(0); }
+  .chapter:nth-child(even){ flex-direction:row-reverse; }
+  .chapter .art{ flex:0 0 240px; }
+  .chapter .art svg{ width:100%; height:auto; }
+  .chapter .text{ flex:1; }
+  .chapter .chapter-tag{ font-size:12px; letter-spacing:3px; text-transform:uppercase; color:var(--gold); font-weight:600; margin-bottom:8px;}
+  .chapter h2{ font-size:clamp(24px,4vw,34px); color:var(--wine); margin-bottom:14px;}
+  .chapter p{ font-size:15.5px; line-height:1.8; color:#4a3040;}
+  .listen-btn{
+    margin-top:16px; background:none; border:1.5px solid var(--rose); color:var(--rose); padding:8px 18px;
+    border-radius:30px; font-size:13px; font-weight:600; display:inline-flex; align-items:center; gap:6px;
+  }
+  .listen-btn.speaking{ background:var(--rose); color:#fff; }
+
+  @media(max-width:760px){
+    .chapter, .chapter:nth-child(even){ flex-direction:column; padding-left:56px; text-align:left;}
+    .chapter .art{ flex:0 0 140px; width:140px; }
+  }
+
+  #wishes{
+    position:relative; z-index:3; max-width:700px; margin:0 auto; padding:100px 24px 140px; text-align:center;
+  }
+  #wishes .eyebrow{ }
+  #wishes h2{ font-size:clamp(30px,6vw,46px); color:var(--wine); margin-bottom:26px;}
+  #wishes .note{
+    background:#fff; border:1px solid rgba(92,26,61,.15); border-radius:16px; padding:34px 30px;
+    font-family:'Caveat'; font-size:24px; line-height:1.6; color:var(--ink); box-shadow:0 20px 50px rgba(92,26,61,.1);
+    position:relative;
+  }
+  #wishes .signature{ margin-top:18px; font-family:'Caveat'; font-size:26px; color:var(--rose); text-align:right;}
+  #wishes .heart-cta{
+    margin-top:34px; background:linear-gradient(135deg,var(--rose),var(--wine)); color:#fff; border:none;
+    padding:14px 30px; border-radius:40px; font-family:'Playfair Display'; font-weight:700; font-size:15px;
+  }
+  canvas#confettiCanvas{ position:fixed; inset:0; z-index:998; pointer-events:none; }
+
+  footer{ text-align:center; padding:40px 20px 60px; color:#a97b91; font-size:13px; position:relative; z-index:3;}
+</style>
+</head>
+<body>
+
+<canvas id="confettiCanvas"></canvas>
+<div id="petalField"></div>
+<div id="vineTrack"><div id="vineFill"></div></div>
+
+<header id="hero">
+  <div class="eyebrow">A Story, For You</div>
+  <h1>Wardah Batool</h1>
+  <div class="subtitle">20 saal ki ek kahani — aapki paidaish se lekar aaj tak, Abdullah ki taraf se, aapke birthday ke tohfe mein 🎂</div>
+  <button id="playAllBtn">▶ Puri Kahani Suno</button>
+  <div class="scrolldown">↓ scroll karke bhi pढh sakte ho ↓</div>
+</header>
+
+<div id="chapters"></div>
+
+<section id="wishes">
+  <div class="eyebrow" style="color:var(--rose); letter-spacing:4px; text-transform:uppercase; font-size:12.5px; font-weight:600;">Aaj Ke Din</div>
+  <h2>Happy Birthday, Meri Jaan 💖</h2>
+  <div class="note">
+    Wardah, tum jis din paida hui thi, us din se lekar aaj tak tumne har us zindagi ko roshan kiya jo tumse mili — apni family ko, apne dosto ko, aur khaas kar mujhe. Yeh 6 saal tumhare saath guzarna zindagi ka sabse khoobsurat safar raha hai. Tumhari hasi, tumhara saath, tumhara pyar — yeh sab kuch hai jo mujhe mukammal banata hai. <br><br>
+    Dua hai ke tumhari zindagi hamesha aisi hi roshan rahe, aur Allah jald hamari yeh kahani ek naye, khoobsurat chapter — hamari shaadi — tak le jaye. Main hamesha tumhare saath rehna chahta hoon, har chapter mein, har saal mein. <br><br>
+    Happy Birthday, meri Wardah. Main tumse bohat pyar karta hoon. 💍🤍
+  </div>
+  <div class="signature">— Abdullah</div>
+  <button class="heart-cta" onclick="burstConfetti(220)">💐 Confetti Bhejo</button>
+</section>
+
+<footer>Made with 💖 by Abdullah, for Wardah's birthday.</footer>
+
+<script>
+/* ============ CHAPTER DATA ============ */
+const chapters = [
+  {
+    tag:'20 Saal Pehle',
+    title:'Ek Nayi Kiran',
+    text:`Aaj se 20 saal pehle, ek sweet family mein ek chhoti si princess ki aamad hoti hai. Ghar mein pehle se 4 bhai-behen the, aur unme se sabse chhoti behen is naye mehmaan se 6 saal badi thi. Jab yeh pyari si bachi paida hoti hai, to poora ghar khushi se jhoom uthta hai — Allah ki rehmat samajh kar sab uska naam rakhte hain: Wardah Batool. Sab usay guriya ki tarah pyaar karte, sambhalte, aur bade armaano se paalna shuru karte hain.`,
+    svg: `<svg viewBox="0 0 200 200"><circle cx="100" cy="70" r="34" fill="#ffe1c4"/><path d="M70 95 Q100 130 130 95 L130 150 Q100 175 70 150 Z" fill="#e0567c"/><circle cx="88" cy="65" r="4" fill="#5c1a3d"/><circle cx="112" cy="65" r="4" fill="#5c1a3d"/><path d="M90 80 Q100 88 110 80" stroke="#5c1a3d" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M70 55 Q100 20 130 55" fill="#d9a441"/></svg>`
+  },
+  {
+    tag:'Ghar Ki Raunaq',
+    title:'Sabki Chahiti',
+    text:`Ghar mein sabse chhoti hone ki wajah se Wardah sab ki aankhon ka tara ban jaati hai. Bade bhai-behen usay god mein liye ghoomte, uski hansi par khud bhi has parte, aur har chhota kaam usay khush karne ke liye kar dete. Ghar mein jaise ek naya rang bhar jaata hai — uski masoom shararatein, uski pehli baatein, uska pehla chalna — sab kuch ek yaadgar khazana ban jaata hai jo family ne sambhal ke rakha hua hai.`,
+    svg:`<svg viewBox="0 0 200 200"><circle cx="50" cy="80" r="20" fill="#8a9a5b"/><circle cx="150" cy="80" r="20" fill="#d9a441"/><circle cx="100" cy="60" r="24" fill="#ffe1c4"/><circle cx="90" cy="58" r="3" fill="#5c1a3d"/><circle cx="110" cy="58" r="3" fill="#5c1a3d"/><path d="M85 68 Q100 78 115 68" stroke="#5c1a3d" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M40 150 Q100 110 160 150" stroke="#e0567c" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`
+  },
+  {
+    tag:'Bachpan',
+    title:'Karachi Se Sargodha',
+    text:`Shuru mein family Karachi mein rehti thi, jaha Wardah ke sabse pehle bachpan ke din guzre. Phir waqt ke sath sath yeh family Sargodha shift ho jaati hai — ek nayi shehar, naye ghar, naye rastay. Wardah yahan badi hoti hai, school jaana shuru karti hai, naye dost banati hai, aur dheere dheere is nayi jagah ko apna ghar bana leti hai.`,
+    svg:`<svg viewBox="0 0 200 200"><rect x="30" y="90" width="140" height="80" fill="#f3d9b1"/><polygon points="20,90 100,40 180,90" fill="#5c1a3d"/><rect x="90" y="120" width="20" height="50" fill="#8a5a3a"/><rect x="45" y="105" width="20" height="20" fill="#e0567c"/><rect x="135" y="105" width="20" height="20" fill="#e0567c"/></svg>`
+  },
+  {
+    tag:'School Ke Din',
+    title:'Kitaabein, Dosti Aur Nayi Manzilein',
+    text:`8th class ke baad Wardah Air Base Inter College mein admission leti hai — ek nayi college life, naye subjects, aur naye dost. School ke yeh saal hansi-khushi, mehnat, aur seekhne mein guzarte hain. Zindagi apni hi raftaar se aage badhti rehti hai, naye tajurbaat aur nayi yaadein sath lekar aati hai — har din ek nayi kitaab ka warq palatne jaisa, har saal ek nayi manzil ki taraf ek qadam. Waqt dheere dheere Wardah ko us mor tak le aata hai jaha uski zindagi ka sabse khoobsurat adhyaay likha jaane wala tha.`,
+    svg:`<svg viewBox="0 0 200 200"><rect x="20" y="60" width="160" height="10" fill="#d9a441"/><circle cx="40" cy="65" r="18" fill="#e0567c"/><circle cx="100" cy="65" r="18" fill="#8a9a5b"/><circle cx="160" cy="65" r="18" fill="#5c1a3d"/><path d="M20 130 Q100 90 180 130" stroke="#d9a441" stroke-width="4" fill="none"/></svg>`
+  },
+  {
+    tag:'Ek Love Story Ki Shuruwaat',
+    title:'Jab Dono Ki Raahein Mili',
+    text:`8th class k end pr wo ek larky se interaction hota uska aur larky ka is se .. wo usko koi aur smj kr usko nafrat ki nazar gussay se dekhti hoti ha but wo larka is k pyar mn paar jata ha .. dono ek dosry ko dekhty hn attract hoty roz school mn nazarein ghomaty k humara interaction ho jaye aur jab inka interaction ho jaye to ek dosry ko dekhty rehtaay .. 
+then ek din kisi tarah larka is larki se online zoom pr first time bate krta himmat kr k tb is larki ko pta chlta k iska name to Abdullah ha ye wo ni jo mn isko smj rhi thi . phir dono ki bate start hoti ha dono ek dosry k sath acha feel krty hn dekhty he dekhhty doono ek dosry se pyar krny lga jaty hn ... in ki love storyy shuru hoti ha yha se .. deer deer tk baatein krna khob pyaar krna ek dosry ko .. then first time ye log physically school se bahir apni 10th class ki farewell mn miltay hn ek car k andar jaha ye log first time hug krty and firstt time kiss krty kuch pics sath mn lety ..
+usky bd kisi reasons se abdullah ko wo college change krna prta then 11th and 12th class ye alag alag college mn guzarty hn bheech mn kai bar milty bhi hn ye in dooo salo mn ..`,
+    svg:`<svg viewBox="0 0 200 200"><rect x="20" y="60" width="160" height="10" fill="#d9a441"/><circle cx="40" cy="65" r="18" fill="#e0567c"/><circle cx="100" cy="65" r="18" fill="#8a9a5b"/><circle cx="160" cy="65" r="18" fill="#5c1a3d"/><path d="M20 130 Q100 90 180 130" stroke="#d9a441" stroke-width="4" fill="none"/></svg>`
+  }, 
+  {
+    tag:'University · Naya Chapter',
+    title:'MOST PRECIOUS MOMENTS TOGETHER',
+    text:`then abdullah ek saal bad uni mn addmison le leta aur wardah 1.5 years k bad admisson leti same he uni mn .University mein qadam rakhte hi zindagi ek naya mor leti hai. Wardah aur Abdullah ek hi department mein aa jaate hain — Abdullah ek semester senior hota hai. Yahin se unki asli kahani shuru hoti hai. Roz class ke bahar milna, campus mein ghoomna, ghanton pyari pyari baatein karna, haath thaame sath chalna, sath baith kar khana khana, aur kabhi kabhi kisi achay restaurant mein date pe jaana. Snaps banana, chhoti chhoti baaton par has padna, ek dusre ka intezaar karna — dheere dheere yeh dosti kab pyar mein badal gayi, dono ko pata hi nahi chala.`,
+    svg:`<svg viewBox="0 0 200 200"><circle cx="75" cy="90" r="26" fill="#ffe1c4"/><circle cx="125" cy="90" r="26" fill="#ffe1c4"/><path d="M60 120 Q75 150 90 120 Z" fill="#5c1a3d"/><path d="M110 120 Q125 150 140 120 Z" fill="#e0567c"/><path d="M100 70 C 90 55 65 60 70 80 C 72 95 100 110 100 110 C 100 110 128 95 130 80 C 135 60 110 55 100 70 Z" fill="#e0567c"/></svg>`
+  },
+  {
+    tag:'Har Guzarta Din',
+    title:'Ek Dusre Ka Sahara',
+    text:`Waqt guzarta gaya aur yeh rishta aur mazboot hota gaya. University ke corridors se lekar chhoti chhoti dates tak, har jagah donon ka sath tha. Ek dusre ki khushi mein khush hona, ek dusre ki pareshani mein sath khada hona — yeh cheezein unki mohabbat ko sirf ek kahani nahi, balke ek mazboot rishta banati gayi. Har naya din unke liye ek naya tohfa tha, aur har mulaqaat ek nayi yaad.`,
+    svg:`<svg viewBox="0 0 200 200"><path d="M30 100 Q100 40 170 100" stroke="#d9a441" stroke-width="4" fill="none"/><circle cx="60" cy="90" r="14" fill="#e0567c"/><circle cx="100" cy="70" r="14" fill="#8a9a5b"/><circle cx="140" cy="90" r="14" fill="#5c1a3d"/><path d="M85 140 C 78 130 60 133 63 148 C 65 158 85 168 85 168 C 85 168 105 158 107 148 C 110 133 92 130 85 140 Z" fill="#e0567c"/></svg>`
+  },
+  {
+    tag:'Aaj',
+    title:'6 Saal Aur Ginti Jaari Hai',
+    text:`Aaj unki love story ko 6 saal ho chuke hain. Aur aaj, Wardah ke birthday par, Abdullah yeh puri kahani ek tohfe ki soorat mein us tak pohanchata hai — taake wo jaan sake ke woh kitni khaas hai. Dono ab ek dusre ke saath zindagi bhar rehne ki dua karte hain, aur ummeed rakhte hain ke jald hi unki yeh kahani shaadi tak pohanche.`,
+    svg:`<svg viewBox="0 0 200 200"><path d="M100 170 C 40 130 20 80 55 55 C 80 38 100 60 100 70 C 100 60 120 38 145 55 C 180 80 160 130 100 170 Z" fill="#e0567c"/><circle cx="100" cy="100" r="10" fill="#fdf6ef"/></svg>`
+  }
+];
+
+const chaptersEl = document.getElementById('chapters');
+chapters.forEach((c,i)=>{
+  const div = document.createElement('div');
+  div.className = 'chapter';
+  div.id = 'chapter-'+i;
+  div.innerHTML = `
+    <div class="art">${c.svg}</div>
+    <div class="text">
+      <div class="chapter-tag">${c.tag}</div>
+      <h2>${c.title}</h2>
+      <p>${c.text}</p>
+      <button class="listen-btn" data-idx="${i}">🔊 Suno</button>
+    </div>
+  `;
+  chaptersEl.appendChild(div);
+});
+
+/* ============ SCROLL REVEAL ============ */
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+}, {threshold:.2});
+document.querySelectorAll('.chapter').forEach(c=> io.observe(c));
+
+/* ============ VINE FILL ============ */
+window.addEventListener('scroll', ()=>{
+  const scrolled = window.scrollY;
+  const max = document.body.scrollHeight - window.innerHeight;
+  const pct = Math.min(100, (scrolled/max)*100);
+  document.getElementById('vineFill').style.height = pct+'%';
+});
+
+/* ============ FLOATING PETALS ============ */
+const petalField = document.getElementById('petalField');
+const petalEmojis = ['🌸','💮','🌺','💗'];
+for(let i=0;i<16;i++){
+  const p = document.createElement('div');
+  p.className='petal';
+  p.textContent = petalEmojis[i % petalEmojis.length];
+  p.style.left = Math.random()*100+'vw';
+  p.style.animationDuration = (10+Math.random()*12)+'s';
+  p.style.animationDelay = -(Math.random()*15)+'s';
+  p.style.fontSize = (14+Math.random()*14)+'px';
+  petalField.appendChild(p);
+}
+
+/* ============ TEXT TO SPEECH NARRATION ============ */
+function pickVoice(){
+  const voices = speechSynthesis.getVoices();
+  return voices.find(v=>v.lang.toLowerCase().startsWith('ur')) ||
+         voices.find(v=>v.lang.toLowerCase().startsWith('hi')) ||
+         voices.find(v=>v.lang.toLowerCase().startsWith('en')) ||
+         voices[0];
+}
+let currentUtterance = null;
+
+function speakChapter(idx, btn){
+  speechSynthesis.cancel();
+  document.querySelectorAll('.listen-btn').forEach(b=> b.classList.remove('speaking'));
+  const text = chapters[idx].title + '. ' + chapters[idx].text;
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.voice = pickVoice();
+  utter.rate = 0.95;
+  utter.onstart = ()=> btn && btn.classList.add('speaking');
+  utter.onend = ()=> btn && btn.classList.remove('speaking');
+  currentUtterance = utter;
+  speechSynthesis.speak(utter);
+}
+
+document.addEventListener('click', (e)=>{
+  if(e.target.classList.contains('listen-btn')){
+    const idx = parseInt(e.target.dataset.idx);
+    speakChapter(idx, e.target);
+  }
+});
+
+/* Play whole story in sequence, auto-scrolling to each chapter */
+let playAllRunning = false;
+document.getElementById('playAllBtn').addEventListener('click', function(){
+  if(playAllRunning){
+    speechSynthesis.cancel();
+    playAllRunning=false;
+    this.textContent = '▶ Puri Kahani Suno';
+    return;
+  }
+  playAllRunning = true;
+  this.textContent = '⏸ Rok Do';
+  let idx = 0;
+  function playNext(){
+    if(idx >= chapters.length || !playAllRunning){
+      playAllRunning=false;
+      document.getElementById('playAllBtn').textContent = '▶ Puri Kahani Suno';
+      document.getElementById('wishes').scrollIntoView({behavior:'smooth'});
+      return;
+    }
+    const chapterEl = document.getElementById('chapter-'+idx);
+    chapterEl.scrollIntoView({behavior:'smooth', block:'center'});
+    const text = chapters[idx].title + '. ' + chapters[idx].text;
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.voice = pickVoice();
+    utter.rate = 0.95;
+    utter.onend = ()=>{ idx++; setTimeout(playNext, 400); };
+    speechSynthesis.speak(utter);
+  }
+  setTimeout(playNext, 500);
+});
+
+if(speechSynthesis.onvoiceschanged !== undefined){
+  speechSynthesis.onvoiceschanged = () => {};
+}
+
+/* ============ CONFETTI ============ */
+const cc = document.getElementById('confettiCanvas');
+const cctx = cc.getContext('2d');
+function resizeCC(){ cc.width=innerWidth; cc.height=innerHeight; }
+addEventListener('resize', resizeCC); resizeCC();
+let particles=[];
+function burstConfetti(count){
+  const colors=['#e0567c','#d9a441','#5c1a3d','#ffffff','#8a9a5b'];
+  for(let i=0;i<count;i++){
+    particles.push({x:innerWidth/2+(Math.random()-0.5)*260,y:innerHeight*0.3,vx:(Math.random()-0.5)*14,vy:-Math.random()*14-4,size:5+Math.random()*6,color:colors[Math.floor(Math.random()*colors.length)],rot:Math.random()*360,vrot:(Math.random()-0.5)*20,life:0});
+  }
+}
+function loop(){
+  cctx.clearRect(0,0,cc.width,cc.height);
+  particles.forEach(p=>{
+    p.vy+=0.28; p.x+=p.vx; p.y+=p.vy; p.rot+=p.vrot; p.life++;
+    cctx.save(); cctx.translate(p.x,p.y); cctx.rotate(p.rot*Math.PI/180);
+    cctx.fillStyle=p.color; cctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.6); cctx.restore();
+  });
+  particles = particles.filter(p=>p.y<cc.height+30 && p.life<400);
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
